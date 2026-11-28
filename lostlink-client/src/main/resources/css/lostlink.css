@@ -1,0 +1,140 @@
+.root {
+    -fx-base: #0B1020;
+    -fx-font-family: "Segoe UI";
+    -fx-font-size: 14px;
+
+    -gold: #C9A961;
+    -gold-hover: #DDBE7E;
+    -navy: #0B1020;
+    -surface: #141B2D;
+    -surface-2: #1B2438;
+    -border: #2A3550;
+    -text: #F4F1EA;
+    -muted: #8E97AD;
+    -danger: #E5736B;
+}
+
+/* ---------- Brand panel (left) ---------- */
+.brand-panel {
+    -fx-background-color: linear-gradient(to bottom right, #0B1020, #1B2438);
+    -fx-padding: 64;
+}
+.brand-title {
+    -fx-font-family: "Georgia";
+    -fx-font-size: 52px;
+    -fx-text-fill: -text;
+}
+.brand-title-accent { -fx-text-fill: -gold; }
+.brand-line { -fx-background-color: -gold; }
+.brand-slogan {
+    -fx-font-size: 16px;
+    -fx-text-fill: -muted;
+}
+.brand-feature { -fx-text-fill: -text; -fx-font-size: 14px; }
+.brand-dot {
+    -fx-background-color: -gold;
+    -fx-background-radius: 4;
+}
+
+/* ---------- Form panel (right) ---------- */
+.form-panel { -fx-background-color: -navy; -fx-padding: 40; }
+.form-scroll { -fx-background-color: -navy; -fx-background: -navy; }
+.form-scroll > .viewport { -fx-background-color: -navy; }
+.form-title {
+    -fx-font-family: "Georgia";
+    -fx-font-size: 32px;
+    -fx-text-fill: -text;
+}
+.form-subtitle { -fx-text-fill: -muted; -fx-font-size: 14px; }
+.field-label {
+    -fx-text-fill: -muted;
+    -fx-font-size: 11px;
+    -fx-font-weight: bold;
+}
+.muted { -fx-text-fill: -muted; }
+.error-label { -fx-text-fill: -danger; -fx-font-size: 13px; }
+
+/* ---------- Inputs ---------- */
+.text-field, .password-field {
+    -fx-background-color: -surface;
+    -fx-background-radius: 10;
+    -fx-border-color: -border;
+    -fx-border-radius: 10;
+    -fx-text-fill: -text;
+    -fx-prompt-text-fill: #5C6680;
+    -fx-padding: 12 14 12 14;
+    -fx-highlight-fill: -gold;
+    -fx-highlight-text-fill: -navy;
+}
+.text-field:focused, .password-field:focused {
+    -fx-border-color: -gold;
+    -fx-background-color: -surface;
+    -fx-faint-focus-color: transparent;
+    -fx-focus-color: transparent;
+}
+
+.combo-box {
+    -fx-background-color: -surface;
+    -fx-background-radius: 10;
+    -fx-border-color: -border;
+    -fx-border-radius: 10;
+    -fx-padding: 4 6 4 6;
+}
+.combo-box:focused {
+    -fx-border-color: -gold;
+    -fx-faint-focus-color: transparent;
+    -fx-focus-color: transparent;
+}
+.combo-box .list-cell { -fx-text-fill: -text; -fx-background-color: transparent; }
+.combo-box .arrow-button { -fx-background-color: transparent; }
+.combo-box .arrow { -fx-background-color: -gold; }
+.combo-box-popup .list-view {
+    -fx-background-color: -surface;
+    -fx-border-color: -border;
+}
+.combo-box-popup .list-cell { -fx-text-fill: -text; -fx-background-color: -surface; -fx-padding: 10 14 10 14; }
+.combo-box-popup .list-cell:hover,
+.combo-box-popup .list-cell:filled:selected { -fx-background-color: -surface-2; -fx-text-fill: -gold; }
+
+/* ---------- Buttons ---------- */
+.btn-primary {
+    -fx-background-color: -gold;
+    -fx-text-fill: -navy;
+    -fx-font-weight: bold;
+    -fx-font-size: 14px;
+    -fx-background-radius: 10;
+    -fx-padding: 13 20 13 20;
+    -fx-cursor: hand;
+}
+.btn-primary:hover { -fx-background-color: -gold-hover; }
+.btn-primary:disabled { -fx-opacity: 0.6; }
+
+.btn-secondary {
+    -fx-background-color: transparent;
+    -fx-text-fill: -gold;
+    -fx-border-color: -gold;
+    -fx-border-radius: 10;
+    -fx-background-radius: 10;
+    -fx-padding: 9 18 9 18;
+    -fx-cursor: hand;
+}
+.btn-secondary:hover { -fx-background-color: rgba(201,169,97,0.12); }
+
+.btn-link {
+    -fx-background-color: transparent;
+    -fx-text-fill: -gold;
+    -fx-font-weight: bold;
+    -fx-padding: 0 4 0 4;
+    -fx-cursor: hand;
+}
+.btn-link:hover { -fx-underline: true; }
+
+/* ---------- Home (temporary) ---------- */
+.topbar {
+    -fx-background-color: -surface;
+    -fx-border-color: -border;
+    -fx-border-width: 0 0 1 0;
+    -fx-padding: 14 28 14 28;
+}
+.topbar-logo { -fx-font-family: "Georgia"; -fx-font-size: 22px; -fx-text-fill: -text; }
+.page-title { -fx-font-family: "Georgia"; -fx-font-size: 34px; -fx-text-fill: -text; }

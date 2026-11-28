@@ -1,0 +1,6 @@
+db.url=jdbc:mysql://localhost:3306/lostlink?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+db.user=root
+db.password=CHANGE_ME
+rmi.host=localhost
+rmi.port=1099
+jms.broker.url=tcp://localhost:61616
