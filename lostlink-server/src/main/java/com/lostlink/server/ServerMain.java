@@ -2,11 +2,14 @@ package com.lostlink.server;
 
 import com.lostlink.common.rmi.RmiConstants;
 import com.lostlink.server.config.AppConfig;
+import com.lostlink.server.dao.ReferenceDAO;
+import com.lostlink.server.dao.ReportDAO;
 import com.lostlink.server.dao.SessionDAO;
 import com.lostlink.server.dao.UserDAO;
 import com.lostlink.server.db.Database;
 import com.lostlink.server.jms.EmbeddedBroker;
 import com.lostlink.server.rmi.AuthServiceImpl;
+import com.lostlink.server.rmi.ReportServiceImpl;
 import com.lostlink.server.security.SessionManager;
 
 import java.rmi.registry.LocateRegistry;
@@ -40,11 +43,16 @@ public class ServerMain {
 
         UserDAO userDAO = new UserDAO();
         SessionDAO sessionDAO = new SessionDAO();
+        ReportDAO reportDAO = new ReportDAO();
+        ReferenceDAO referenceDAO = new ReferenceDAO();
         SessionManager sessionManager = new SessionManager(sessionDAO);
 
         registry.rebind(RmiConstants.AUTH_SERVICE,
                 new AuthServiceImpl(userDAO, sessionDAO, sessionManager));
-        System.out.println("RMI OK - AuthService publié sur le port " + AppConfig.getInt("rmi.port"));
+        registry.rebind(RmiConstants.REPORT_SERVICE,
+                new ReportServiceImpl(reportDAO, referenceDAO, sessionManager));
+        System.out.println("RMI OK - AuthService et ReportService publiés sur le port "
+                + AppConfig.getInt("rmi.port"));
 
         Runtime.getRuntime().addShutdownHook(new Thread(() -> {
             try {

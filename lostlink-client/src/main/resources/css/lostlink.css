@@ -12,6 +12,7 @@
     -text: #F4F1EA;
     -muted: #8E97AD;
     -danger: #E5736B;
+    -success: #6FCF97;
 }
 
 /* ---------- Brand panel (left) ---------- */
@@ -138,3 +139,214 @@
 }
 .topbar-logo { -fx-font-family: "Georgia"; -fx-font-size: 22px; -fx-text-fill: -text; }
 .page-title { -fx-font-family: "Georgia"; -fx-font-size: 34px; -fx-text-fill: -text; }
+/* ---------- App shell ---------- */
+.sidebar {
+    -fx-background-color: -surface;
+    -fx-border-color: -border;
+    -fx-border-width: 0 1 0 0;
+    -fx-padding: 28 16 24 16;
+}
+.sidebar-logo { -fx-font-family: "Georgia"; -fx-font-size: 26px; -fx-text-fill: -text; }
+
+.nav-item {
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-background-radius: 10;
+    -fx-text-fill: -muted;
+    -fx-font-size: 14px;
+    -fx-alignment: center-left;
+    -fx-padding: 12 16 12 16;
+    -fx-cursor: hand;
+    -fx-focus-color: transparent;
+    -fx-faint-focus-color: transparent;
+}
+.nav-item:hover { -fx-background-color: -surface-2; -fx-text-fill: -text; }
+.nav-item:selected {
+    -fx-background-color: rgba(201,169,97,0.14);
+    -fx-text-fill: -gold;
+    -fx-font-weight: bold;
+}
+.nav-logout {
+    -fx-background-color: transparent;
+    -fx-text-fill: -muted;
+    -fx-alignment: center-left;
+    -fx-padding: 12 16 12 16;
+    -fx-background-radius: 10;
+    -fx-cursor: hand;
+}
+.nav-logout:hover { -fx-background-color: rgba(229,115,107,0.12); -fx-text-fill: -danger; }
+
+.shell-topbar {
+    -fx-background-color: -navy;
+    -fx-padding: 18 32 18 32;
+    -fx-border-color: -border;
+    -fx-border-width: 0 0 1 0;
+}
+.topbar-title { -fx-font-family: "Georgia"; -fx-font-size: 24px; -fx-text-fill: -text; }
+.icon-button {
+    -fx-background-color: -surface;
+    -fx-background-radius: 12;
+    -fx-border-color: -border;
+    -fx-border-radius: 12;
+    -fx-padding: 9;
+    -fx-cursor: hand;
+}
+.icon-button:hover { -fx-border-color: -gold; }
+.bell-icon { -fx-fill: -muted; }
+.icon-button:hover .bell-icon { -fx-fill: -gold; }
+.bell-badge {
+    -fx-background-color: -gold;
+    -fx-background-radius: 8;
+    -fx-text-fill: -navy;
+    -fx-font-size: 10px;
+    -fx-font-weight: bold;
+    -fx-padding: 1 5 1 5;
+}
+.avatar {
+    -fx-background-color: -gold;
+    -fx-background-radius: 18;
+    -fx-min-width: 36; -fx-min-height: 36;
+    -fx-max-width: 36; -fx-max-height: 36;
+    -fx-alignment: center;
+    -fx-text-fill: -navy;
+    -fx-font-weight: bold;
+}
+.user-name { -fx-text-fill: -text; }
+
+.page-scroll { -fx-background-color: transparent; -fx-background: transparent; }
+.page-scroll > .viewport { -fx-background-color: transparent; }
+
+.stat-card {
+    -fx-background-color: -surface;
+    -fx-background-radius: 16;
+    -fx-border-color: -border;
+    -fx-border-radius: 16;
+    -fx-padding: 22 24 22 24;
+}
+.stat-value { -fx-font-family: "Georgia"; -fx-font-size: 40px; -fx-text-fill: -gold; }
+.stat-label { -fx-text-fill: -muted; -fx-font-size: 13px; }
+.section-title { -fx-font-family: "Georgia"; -fx-font-size: 22px; -fx-text-fill: -text; }
+
+.report-card {
+    -fx-background-color: -surface;
+    -fx-background-radius: 14;
+    -fx-border-color: -border;
+    -fx-border-radius: 14;
+    -fx-padding: 16 20 16 20;
+    -fx-cursor: hand;
+}
+.report-card:hover { -fx-border-color: -gold; }
+.card-title { -fx-text-fill: -text; -fx-font-size: 15px; -fx-font-weight: bold; }
+
+.badge { -fx-font-size: 10px; -fx-font-weight: bold; -fx-padding: 5 10 5 10; -fx-background-radius: 8; }
+.badge-lost  { -fx-background-color: rgba(229,115,107,0.16); -fx-text-fill: -danger; }
+.badge-found { -fx-background-color: rgba(111,207,151,0.16); -fx-text-fill: -success; }
+
+.chip { -fx-font-size: 12px; -fx-padding: 4 12 4 12; -fx-background-radius: 20; }
+.chip-active   { -fx-background-color: rgba(201,169,97,0.16);  -fx-text-fill: -gold; }
+.chip-matched  { -fx-background-color: rgba(122,162,247,0.16); -fx-text-fill: #7AA2F7; }
+.chip-returned { -fx-background-color: rgba(111,207,151,0.16); -fx-text-fill: -success; }
+
+.empty-box {
+    -fx-border-color: -border;
+    -fx-border-style: dashed;
+    -fx-border-radius: 14;
+    -fx-padding: 36;
+    -fx-alignment: center;
+}
+.placeholder-title { -fx-font-family: "Georgia"; -fx-font-size: 30px; -fx-text-fill: -text; }
+/* ---------- Form controls (step 3C) ---------- */
+.text-area {
+    -fx-background-color: -surface;
+    -fx-background-radius: 10;
+    -fx-border-color: -border;
+    -fx-border-radius: 10;
+    -fx-text-fill: -text;
+    -fx-prompt-text-fill: #5C6680;
+    -fx-highlight-fill: -gold;
+    -fx-highlight-text-fill: -navy;
+}
+.text-area .content { -fx-background-color: -surface; -fx-background-radius: 10; -fx-padding: 8 10 8 10; }
+.text-area .scroll-pane { -fx-background-color: transparent; }
+.text-area .viewport { -fx-background-color: transparent; }
+.text-area:focused {
+    -fx-border-color: -gold;
+    -fx-focus-color: transparent;
+    -fx-faint-focus-color: transparent;
+}
+
+.date-picker { -fx-background-color: transparent; }
+.date-picker .arrow-button { -fx-background-color: transparent; }
+.date-picker-popup {
+    -fx-background-color: -surface;
+    -fx-border-color: -border;
+}
+.date-picker-popup .month-year-pane { -fx-background-color: -surface-2; }
+.date-picker-popup .label { -fx-text-fill: -text; }
+.date-picker-popup .day-name-cell { -fx-text-fill: -muted; }
+.date-picker-popup .day-cell { -fx-background-color: -surface; -fx-text-fill: -text; }
+.date-picker-popup .day-cell:hover { -fx-background-color: -surface-2; }
+.date-picker-popup .day-cell:selected { -fx-background-color: -gold; -fx-text-fill: -navy; }
+.date-picker-popup .day-cell:disabled { -fx-opacity: 0.35; }
+
+.seg-button {
+    -fx-background-color: -surface;
+    -fx-text-fill: -muted;
+    -fx-border-color: -border;
+    -fx-padding: 10 22 10 22;
+    -fx-cursor: hand;
+    -fx-focus-color: transparent;
+    -fx-faint-focus-color: transparent;
+}
+.seg-left  { -fx-background-radius: 10 0 0 10; -fx-border-radius: 10 0 0 10; }
+.seg-right { -fx-background-radius: 0 10 10 0; -fx-border-radius: 0 10 10 0; }
+.seg-button:selected {
+    -fx-background-color: rgba(201,169,97,0.16);
+    -fx-text-fill: -gold;
+    -fx-border-color: -gold;
+    -fx-font-weight: bold;
+}
+.seg-button:disabled { -fx-opacity: 0.6; }
+
+.hint { -fx-text-fill: #6B7590; -fx-font-size: 12px; }
+
+/* ---------- Buttons (small / danger) ---------- */
+.btn-danger {
+    -fx-background-color: transparent;
+    -fx-text-fill: -danger;
+    -fx-border-color: -danger;
+    -fx-border-radius: 10;
+    -fx-background-radius: 10;
+    -fx-cursor: hand;
+}
+.btn-danger:hover { -fx-background-color: rgba(229,115,107,0.14); }
+.btn-small { -fx-padding: 7 14 7 14; -fx-font-size: 12px; }
+
+/* ---------- Toast and dialogs ---------- */
+.toast {
+    -fx-background-color: -surface-2;
+    -fx-background-radius: 10;
+    -fx-border-color: -gold;
+    -fx-border-radius: 10;
+    -fx-text-fill: -text;
+    -fx-padding: 12 20 12 20;
+}
+.dialog-pane { -fx-background-color: -surface; -fx-border-color: -border; }
+.dialog-pane > .header-panel { -fx-background-color: -surface-2; }
+.dialog-pane > .header-panel .label {
+    -fx-text-fill: -text;
+    -fx-font-family: "Georgia";
+    -fx-font-size: 18px;
+}
+.dialog-pane > .content.label { -fx-text-fill: -text; }
+.dialog-pane > .button-bar > .container > .button {
+    -fx-background-color: -gold;
+    -fx-text-fill: -navy;
+    -fx-font-weight: bold;
+    -fx-background-radius: 8;
+    -fx-cursor: hand;
+}
+.dialog-pane > .button-bar > .container > .button:cancel-button {
+    -fx-background-color: transparent;
+    -fx-text-fill: -muted;
+}
