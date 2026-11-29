@@ -6,7 +6,7 @@ import com.lostlink.common.dto.ReportSearchCriteria;
 import com.lostlink.common.enums.ReportStatus;
 import com.lostlink.common.enums.ReportType;
 import com.lostlink.server.db.Database;
-
+import com.lostlink.server.model.ReportInfo;
 import java.sql.Connection;
 import java.sql.Date;
 import java.sql.PreparedStatement;
@@ -225,5 +225,66 @@ public class ReportDAO {
                 privateDetails,
                 rs.getBoolean("has_image"),
                 rs.getTimestamp("created_at").toLocalDateTime());
+    }
+    // ===== Added for the matching engine (step 4B) =====
+
+    private static final String SELECT_INFO =
+            "SELECT r.id, r.user_id, r.type, r.status, r.title, r.description, r.category_id, "
+                    + "r.color, r.brand, r.location_id, l.zone, r.event_date "
+                    + "FROM reports r JOIN locations l ON l.id = r.location_id ";
+
+    public Optional<ReportInfo> findInfo(long id) throws SQLException {
+        try (Connection c = Database.getConnection();
+             PreparedStatement ps = c.prepareStatement(SELECT_INFO + "WHERE r.id = ?")) {
+            ps.setLong(1, id);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next() ? Optional.of(mapInfo(rs)) : Optional.empty();
+            }
+        }
+    }
+
+    /** Reports of the OPPOSITE type, not returned yet, posted by other users. */
+    public List<ReportInfo> findCandidates(ReportInfo base) throws SQLException {
+        ReportType opposite = base.type() == ReportType.LOST ? ReportType.FOUND : ReportType.LOST;
+        String sql = SELECT_INFO + "WHERE r.type = ? AND r.status <> 'RETURNED' AND r.user_id <> ? "
+                + "ORDER BY r.created_at DESC LIMIT 500";
+        List<ReportInfo> list = new ArrayList<>();
+        try (Connection c = Database.getConnection();
+             PreparedStatement ps = c.prepareStatement(sql)) {
+            ps.setString(1, opposite.name());
+            ps.setLong(2, base.userId());
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    list.add(mapInfo(rs));
+                }
+            }
+        }
+        return list;
+    }
+
+    /** ACTIVE becomes MATCHED. A report that is already MATCHED or RETURNED does not change. */
+    public void markMatched(long id) throws SQLException {
+        try (Connection c = Database.getConnection();
+             PreparedStatement ps = c.prepareStatement(
+                     "UPDATE reports SET status = 'MATCHED' WHERE id = ? AND status = 'ACTIVE'")) {
+            ps.setLong(1, id);
+            ps.executeUpdate();
+        }
+    }
+
+    private ReportInfo mapInfo(ResultSet rs) throws SQLException {
+        return new ReportInfo(
+                rs.getLong("id"),
+                rs.getLong("user_id"),
+                ReportType.valueOf(rs.getString("type")),
+                ReportStatus.valueOf(rs.getString("status")),
+                rs.getString("title"),
+                rs.getString("description"),
+                rs.getInt("category_id"),
+                rs.getString("color"),
+                rs.getString("brand"),
+                rs.getInt("location_id"),
+                rs.getString("zone"),
+                rs.getDate("event_date").toLocalDate());
     }
 }

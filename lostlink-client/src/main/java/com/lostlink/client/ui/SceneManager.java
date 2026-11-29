@@ -15,6 +15,7 @@ public final class SceneManager {
         stage.setTitle("LostLink");
         stage.setMinWidth(1000);
         stage.setMinHeight(660);
+        stage.setMaximized(true);
     }
 
     public static Stage stage() {

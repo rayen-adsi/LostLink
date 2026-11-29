@@ -1,13 +1,18 @@
 package com.lostlink.server;
 
+import com.lostlink.common.event.JmsDestinations;
 import com.lostlink.common.rmi.RmiConstants;
 import com.lostlink.server.config.AppConfig;
+import com.lostlink.server.dao.MatchDAO;
 import com.lostlink.server.dao.ReferenceDAO;
 import com.lostlink.server.dao.ReportDAO;
 import com.lostlink.server.dao.SessionDAO;
 import com.lostlink.server.dao.UserDAO;
 import com.lostlink.server.db.Database;
 import com.lostlink.server.jms.EmbeddedBroker;
+import com.lostlink.server.jms.EventPublisher;
+import com.lostlink.server.jms.QueueConsumer;
+import com.lostlink.server.matching.MatchingEngine;
 import com.lostlink.server.rmi.AuthServiceImpl;
 import com.lostlink.server.rmi.ReportServiceImpl;
 import com.lostlink.server.security.SessionManager;
@@ -32,29 +37,47 @@ public class ServerMain {
             System.out.println("MySQL OK - lieux en base : " + rs.getInt(1));
         }
 
-        // 2. ActiveMQ
-        EmbeddedBroker broker = new EmbeddedBroker();
-        broker.start();
-        System.out.println("ActiveMQ OK - broker sur " + AppConfig.get("jms.broker.url"));
-
-        // 3. RMI
-        System.setProperty("java.rmi.server.hostname", AppConfig.get("rmi.host"));
-        registry = LocateRegistry.createRegistry(AppConfig.getInt("rmi.port"));
-
+        // 2. DAOs
         UserDAO userDAO = new UserDAO();
         SessionDAO sessionDAO = new SessionDAO();
         ReportDAO reportDAO = new ReportDAO();
         ReferenceDAO referenceDAO = new ReferenceDAO();
+        MatchDAO matchDAO = new MatchDAO();
         SessionManager sessionManager = new SessionManager(sessionDAO);
+
+        // 3. ActiveMQ broker, publisher and consumers
+        EmbeddedBroker broker = new EmbeddedBroker();
+        broker.start();
+        System.out.println("ActiveMQ OK - broker sur " + AppConfig.get("jms.broker.url"));
+
+        EventPublisher publisher = new EventPublisher();
+        MatchingEngine engine = new MatchingEngine(reportDAO, matchDAO, publisher);
+
+        QueueConsumer matchingConsumer = new QueueConsumer("MatchingService", JmsDestinations.REPORT_CREATED,
+                message -> engine.process(message.getLong(JmsDestinations.KEY_REPORT_ID)));
+        matchingConsumer.start();
+
+        // Temporary: step 5 replaces this with the real notification service
+        QueueConsumer notificationConsumer = new QueueConsumer("NotificationService", JmsDestinations.MATCH_FOUND,
+                message -> System.out.println("[Notification] MATCH_FOUND reçu : matchId="
+                        + message.getLong(JmsDestinations.KEY_MATCH_ID)));
+        notificationConsumer.start();
+
+        // 4. RMI
+        System.setProperty("java.rmi.server.hostname", AppConfig.get("rmi.host"));
+        registry = LocateRegistry.createRegistry(AppConfig.getInt("rmi.port"));
 
         registry.rebind(RmiConstants.AUTH_SERVICE,
                 new AuthServiceImpl(userDAO, sessionDAO, sessionManager));
         registry.rebind(RmiConstants.REPORT_SERVICE,
-                new ReportServiceImpl(reportDAO, referenceDAO, sessionManager));
+                new ReportServiceImpl(reportDAO, referenceDAO, sessionManager, publisher));
         System.out.println("RMI OK - AuthService et ReportService publiés sur le port "
                 + AppConfig.getInt("rmi.port"));
 
         Runtime.getRuntime().addShutdownHook(new Thread(() -> {
+            matchingConsumer.close();
+            notificationConsumer.close();
+            publisher.close();
             try {
                 broker.stop();
             } catch (Exception e) {

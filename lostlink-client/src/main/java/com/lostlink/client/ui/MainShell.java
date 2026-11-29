@@ -135,7 +135,15 @@ public final class MainShell {
     private Node soon(String title) {
         return PlaceholderPage.create(title, "Cette page arrive dans une prochaine étape.");
     }
-
+    private void logout() {
+        String token = Session.token();
+        Async.run(() -> {
+            RmiClient.auth().logout(token);
+            return null;
+        }, r -> { }, m -> { });
+        Session.clear();
+        SceneManager.showLogin();
+    }
     // ---------- sidebar ----------
 
     private VBox buildSidebar() {
@@ -164,15 +172,7 @@ public final class MainShell {
         Button logout = new Button("Se déconnecter");
         logout.getStyleClass().add("nav-logout");
         logout.setMaxWidth(Double.MAX_VALUE);
-        logout.setOnAction(e -> {
-            String token = Session.token();
-            Async.run(() -> {
-                RmiClient.auth().logout(token);
-                return null;
-            }, r -> { }, m -> { });
-            Session.clear();
-            SceneManager.showLogin();
-        });
+        logout.setOnAction(e -> logout());
 
         VBox sidebar = new VBox(logo, nav, spacer, logout);
         sidebar.setPrefWidth(250);
@@ -211,7 +211,11 @@ public final class MainShell {
         Label name = new Label(Session.user().fullName());
         name.getStyleClass().add("user-name");
 
-        HBox bar = new HBox(16, pageTitle, spacer, bell, avatar, name);
+        Button logoutTop = new Button("Déconnexion");
+        logoutTop.getStyleClass().addAll("btn-secondary", "btn-small");
+        logoutTop.setOnAction(e -> logout());
+
+        HBox bar = new HBox(16, pageTitle, spacer, bell, avatar, name, logoutTop);
         bar.setAlignment(Pos.CENTER_LEFT);
         bar.getStyleClass().add("shell-topbar");
         return bar;

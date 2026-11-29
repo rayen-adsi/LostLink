@@ -1,5 +1,5 @@
 package com.lostlink.server.rmi;
-
+import com.lostlink.server.jms.EventPublisher;
 import com.lostlink.common.dto.CategoryDTO;
 import com.lostlink.common.dto.LocationDTO;
 import com.lostlink.common.dto.ReportDTO;
@@ -26,13 +26,15 @@ public class ReportServiceImpl extends UnicastRemoteObject implements ReportServ
     private final ReportDAO reportDAO;
     private final ReferenceDAO referenceDAO;
     private final SessionManager sessions;
+    private final EventPublisher publisher;
 
     public ReportServiceImpl(ReportDAO reportDAO, ReferenceDAO referenceDAO,
-                             SessionManager sessions) throws RemoteException {
+                             SessionManager sessions, EventPublisher publisher) throws RemoteException {
         super();
         this.reportDAO = reportDAO;
         this.referenceDAO = referenceDAO;
         this.sessions = sessions;
+        this.publisher = publisher;
     }
 
     // ---------- public reference data ----------
@@ -66,7 +68,7 @@ public class ReportServiceImpl extends UnicastRemoteObject implements ReportServ
         try {
             ReportRequest clean = validateAndClean(request, true);
             long id = reportDAO.insert(userId, clean);
-            // TODO step 4: publish the REPORT_CREATED event on JMS here
+            publisher.reportCreated(id);
             return reportDAO.findById(id, userId).orElseThrow();
         } catch (SQLException e) {
             throw internal(e);
