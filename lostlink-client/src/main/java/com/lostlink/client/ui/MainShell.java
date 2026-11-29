@@ -33,6 +33,7 @@ import javafx.util.Duration;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.function.Supplier;
+import javafx.scene.Cursor;
 
 public final class MainShell {
 
@@ -50,6 +51,8 @@ public final class MainShell {
     private SequentialTransition toastAnimation;
     private Timeline poller;
     private int lastUnread = -1;
+    private final Label avatar = new Label();
+    private final Label userName = new Label();
 
     private MainShell() {
         root.setLeft(buildSidebar());
@@ -89,6 +92,13 @@ public final class MainShell {
     public static void refreshBadge() {
         if (current != null) {
             current.refreshUnread();
+        }
+    }
+    /** Updates the name and the initials in the top bar after a profile change. */
+    public static void refreshUser() {
+        if (current != null) {
+            current.avatar.setText(Labels.initials(Session.user().fullName()));
+            current.userName.setText(Session.user().fullName());
         }
     }
 
@@ -282,7 +292,8 @@ public final class MainShell {
                         () -> openForm(ReportType.LOST, null),
                         report -> openForm(report.type(), report))),
                 navItem("Correspondances", "matches", MatchesPage::create),
-                navItem("Messages", "messages", () -> MessagesPage.create(null)));
+                navItem("Messages", "messages", () -> MessagesPage.create(null)),
+                navItem("Mon profil", "profile", ProfilePage::create));
 
         Region spacer = new Region();
         VBox.setVgrow(spacer, Priority.ALWAYS);
@@ -326,16 +337,20 @@ public final class MainShell {
             showPage("Notifications", NotificationsPage.create());
         });
 
-        Label avatar = new Label(Labels.initials(Session.user().fullName()));
+        avatar.setText(Labels.initials(Session.user().fullName()));
         avatar.getStyleClass().add("avatar");
-        Label name = new Label(Session.user().fullName());
-        name.getStyleClass().add("user-name");
+        userName.setText(Session.user().fullName());
+        userName.getStyleClass().add("user-name");
+        avatar.setCursor(Cursor.HAND);
+        userName.setCursor(Cursor.HAND);
+        avatar.setOnMouseClicked(e -> select("profile"));
+        userName.setOnMouseClicked(e -> select("profile"));
 
         Button logoutTop = new Button("Déconnexion");
         logoutTop.getStyleClass().addAll("btn-secondary", "btn-small");
         logoutTop.setOnAction(e -> logout());
 
-        HBox bar = new HBox(16, pageTitle, spacer, bell, avatar, name, logoutTop);
+        HBox bar = new HBox(16, pageTitle, spacer, bell, avatar, userName, logoutTop);
         bar.setAlignment(Pos.CENTER_LEFT);
         bar.getStyleClass().add("shell-topbar");
         return bar;

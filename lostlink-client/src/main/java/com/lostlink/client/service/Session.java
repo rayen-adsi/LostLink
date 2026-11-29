@@ -19,6 +19,11 @@ public final class Session {
 
     public static UserDTO user() { return user; }
 
+    /** Called after the profile was changed on the server. */
+    public static void updateUser(UserDTO updated) {
+        user = updated;
+    }
+
     public static void clear() {
         token = null;
         user = null;

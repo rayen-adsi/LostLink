@@ -446,3 +446,16 @@
 .bubble-other { -fx-background-color: -surface-2; }
 .bubble-text { -fx-text-fill: -text; }
 .bubble-time { -fx-text-fill: #6B7590; -fx-font-size: 10px; }
+/* ---------- Profile (step 8A) ---------- */
+.avatar-large {
+    -fx-background-color: -gold;
+    -fx-background-radius: 36;
+    -fx-min-width: 72; -fx-min-height: 72;
+    -fx-max-width: 72; -fx-max-height: 72;
+    -fx-alignment: center;
+    -fx-text-fill: -navy;
+    -fx-font-family: "Georgia";
+    -fx-font-size: 26px;
+    -fx-font-weight: bold;
+}
+.text-field:disabled { -fx-opacity: 0.55; }

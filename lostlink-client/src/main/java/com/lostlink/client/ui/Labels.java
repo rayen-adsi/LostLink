@@ -6,6 +6,7 @@ import com.lostlink.common.enums.MatchLevel;
 import java.time.LocalDateTime;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
+import com.lostlink.common.enums.UserType;
 
 public final class Labels {
 
@@ -48,6 +49,13 @@ public final class Labels {
         return switch (level) {
             case VERY_LIKELY -> "Très probable";
             case POSSIBLE -> "Possible";
+        };
+    }
+    public static String userType(UserType type) {
+        return switch (type) {
+            case STUDENT -> "Étudiant";
+            case TEACHER -> "Enseignant";
+            case STAFF -> "Personnel";
         };
     }
 }
