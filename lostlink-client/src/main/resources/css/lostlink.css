@@ -381,3 +381,31 @@
 }
 .private-title { -fx-text-fill: -gold; -fx-font-size: 11px; -fx-font-weight: bold; }
 .notice { -fx-text-fill: #6B7590; -fx-font-size: 12px; }
+/* ---------- Notifications and matches (step 5B) ---------- */
+.notif-unread {
+    -fx-background-color: rgba(201,169,97,0.07);
+    -fx-border-color: rgba(201,169,97,0.45);
+}
+.notif-dot-unread { -fx-text-fill: -gold; -fx-font-size: 12px; }
+.notif-dot-read { -fx-text-fill: #3A4560; -fx-font-size: 12px; }
+
+.score-box {
+    -fx-background-color: -surface-2;
+    -fx-background-radius: 12;
+    -fx-padding: 10 14 10 14;
+    -fx-min-width: 80;
+    -fx-alignment: center;
+}
+.score-value { -fx-font-family: "Georgia"; -fx-font-size: 24px; -fx-text-fill: -gold; }
+
+.progress-bar > .track {
+    -fx-background-color: -surface-2;
+    -fx-background-radius: 6;
+    -fx-background-insets: 0;
+}
+.progress-bar > .bar {
+    -fx-background-color: -gold;
+    -fx-background-radius: 6;
+    -fx-background-insets: 0;
+    -fx-padding: 4;
+}

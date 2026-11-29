@@ -2,7 +2,8 @@ package com.lostlink.client.ui;
 
 import com.lostlink.common.enums.ReportStatus;
 import com.lostlink.common.enums.ReportType;
-
+import com.lostlink.common.enums.MatchLevel;
+import java.time.LocalDateTime;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 
@@ -36,5 +37,17 @@ public final class Labels {
         String first = parts[0].substring(0, 1);
         String second = parts.length > 1 ? parts[1].substring(0, 1) : "";
         return (first + second).toUpperCase();
+    }
+    private static final DateTimeFormatter DATE_TIME = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
+
+    public static String dateTime(LocalDateTime time) {
+        return time.format(DATE_TIME);
+    }
+
+    public static String level(MatchLevel level) {
+        return switch (level) {
+            case VERY_LIKELY -> "Très probable";
+            case POSSIBLE -> "Possible";
+        };
     }
 }

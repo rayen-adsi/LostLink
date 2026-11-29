@@ -4,6 +4,7 @@ import com.lostlink.common.event.JmsDestinations;
 import com.lostlink.common.rmi.RmiConstants;
 import com.lostlink.server.config.AppConfig;
 import com.lostlink.server.dao.MatchDAO;
+import com.lostlink.server.dao.NotificationDAO;
 import com.lostlink.server.dao.ReferenceDAO;
 import com.lostlink.server.dao.ReportDAO;
 import com.lostlink.server.dao.SessionDAO;
@@ -14,8 +15,11 @@ import com.lostlink.server.jms.EventPublisher;
 import com.lostlink.server.jms.QueueConsumer;
 import com.lostlink.server.matching.MatchingEngine;
 import com.lostlink.server.rmi.AuthServiceImpl;
+import com.lostlink.server.rmi.MatchServiceImpl;
+import com.lostlink.server.rmi.NotificationServiceImpl;
 import com.lostlink.server.rmi.ReportServiceImpl;
 import com.lostlink.server.security.SessionManager;
+import com.lostlink.server.service.NotificationProcessor;
 
 import java.rmi.registry.LocateRegistry;
 import java.rmi.registry.Registry;
@@ -43,6 +47,7 @@ public class ServerMain {
         ReportDAO reportDAO = new ReportDAO();
         ReferenceDAO referenceDAO = new ReferenceDAO();
         MatchDAO matchDAO = new MatchDAO();
+        NotificationDAO notificationDAO = new NotificationDAO();
         SessionManager sessionManager = new SessionManager(sessionDAO);
 
         // 3. ActiveMQ broker, publisher and consumers
@@ -52,15 +57,14 @@ public class ServerMain {
 
         EventPublisher publisher = new EventPublisher();
         MatchingEngine engine = new MatchingEngine(reportDAO, matchDAO, publisher);
+        NotificationProcessor notifications = new NotificationProcessor(matchDAO, reportDAO, notificationDAO);
 
         QueueConsumer matchingConsumer = new QueueConsumer("MatchingService", JmsDestinations.REPORT_CREATED,
                 message -> engine.process(message.getLong(JmsDestinations.KEY_REPORT_ID)));
         matchingConsumer.start();
 
-        // Temporary: step 5 replaces this with the real notification service
         QueueConsumer notificationConsumer = new QueueConsumer("NotificationService", JmsDestinations.MATCH_FOUND,
-                message -> System.out.println("[Notification] MATCH_FOUND reçu : matchId="
-                        + message.getLong(JmsDestinations.KEY_MATCH_ID)));
+                message -> notifications.onMatchFound(message.getLong(JmsDestinations.KEY_MATCH_ID)));
         notificationConsumer.start();
 
         // 4. RMI
@@ -71,7 +75,11 @@ public class ServerMain {
                 new AuthServiceImpl(userDAO, sessionDAO, sessionManager));
         registry.rebind(RmiConstants.REPORT_SERVICE,
                 new ReportServiceImpl(reportDAO, referenceDAO, sessionManager, publisher));
-        System.out.println("RMI OK - AuthService et ReportService publiés sur le port "
+        registry.rebind(RmiConstants.MATCH_SERVICE,
+                new MatchServiceImpl(matchDAO, reportDAO, sessionManager));
+        registry.rebind(RmiConstants.NOTIFICATION_SERVICE,
+                new NotificationServiceImpl(notificationDAO, sessionManager));
+        System.out.println("RMI OK - Auth, Report, Match et Notification publiés sur le port "
                 + AppConfig.getInt("rmi.port"));
 
         Runtime.getRuntime().addShutdownHook(new Thread(() -> {

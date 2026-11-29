@@ -1,13 +1,17 @@
 package com.lostlink.client.ui;
-import com.lostlink.common.dto.ReportDTO;
+
 import com.lostlink.client.service.Async;
 import com.lostlink.client.service.RmiClient;
 import com.lostlink.client.service.Session;
+import com.lostlink.common.dto.MatchDTO;
 import com.lostlink.common.dto.ReportDTO;
 import com.lostlink.common.enums.ReportType;
+import javafx.animation.Animation;
 import javafx.animation.FadeTransition;
+import javafx.animation.KeyFrame;
 import javafx.animation.PauseTransition;
 import javafx.animation.SequentialTransition;
+import javafx.animation.Timeline;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
@@ -31,15 +35,20 @@ import java.util.function.Supplier;
 
 public final class MainShell {
 
+    private static final int POLL_SECONDS = 5;
+
     private static MainShell current;
 
     private final BorderPane root = new BorderPane();
     private final StackPane content = new StackPane();
     private final Label toast = new Label();
     private final Label pageTitle = new Label();
+    private final Label bellBadge = new Label("0");
     private final ToggleGroup navGroup = new ToggleGroup();
     private final Map<String, ToggleButton> navItems = new HashMap<>();
     private SequentialTransition toastAnimation;
+    private Timeline poller;
+    private int lastUnread = -1;
 
     private MainShell() {
         root.setLeft(buildSidebar());
@@ -54,7 +63,9 @@ public final class MainShell {
         VBox right = new VBox(buildTopBar(), body);
         VBox.setVgrow(body, Priority.ALWAYS);
         root.setCenter(right);
+
         select("dashboard");
+        startPolling();
     }
 
     public static Parent create() {
@@ -63,12 +74,22 @@ public final class MainShell {
         return shell.root;
     }
 
+    // ---------- static helpers used by the pages ----------
+
     /** Shows a short message at the bottom right of the window. */
     public static void toast(String message) {
         if (current != null) {
             current.showToast(message);
         }
     }
+
+    /** Asks the server for the unread count right now (after reading a notification, for example). */
+    public static void refreshBadge() {
+        if (current != null) {
+            current.refreshUnread();
+        }
+    }
+
     /** Opens the detail page of a report; backKey is the sidebar item to return to. */
     public static void openDetail(ReportDTO report, String backKey) {
         if (current != null) {
@@ -76,13 +97,23 @@ public final class MainShell {
         }
     }
 
-    private void showDetail(ReportDTO report, String backKey) {
-        navItems.get(backKey).setSelected(true); // keep the right sidebar item highlighted
-        showPage("Détail de la déclaration", ReportDetailPage.create(
-                report,
-                () -> select(backKey),
-                () -> openForm(report.type(), report)));
+    public static void openMatch(MatchDTO match) {
+        if (current != null) {
+            current.showMatch(match);
+        }
     }
+
+    /** Loads the match from the server, then opens it. */
+    public static void openMatch(long matchId) {
+        String token = Session.token();
+        Async.run(
+                () -> RmiClient.matches().getMatch(token, matchId),
+                MainShell::openMatch,
+                MainShell::toast);
+    }
+
+    // ---------- toast ----------
+
     private void showToast(String message) {
         if (toastAnimation != null) {
             toastAnimation.stop();
@@ -98,6 +129,35 @@ public final class MainShell {
         toastAnimation = new SequentialTransition(in, wait, out);
         toastAnimation.setOnFinished(e -> toast.setVisible(false));
         toastAnimation.play();
+    }
+
+    // ---------- notification polling ----------
+
+    private void startPolling() {
+        refreshUnread();
+        poller = new Timeline(new KeyFrame(Duration.seconds(POLL_SECONDS), e -> refreshUnread()));
+        poller.setCycleCount(Animation.INDEFINITE);
+        poller.play();
+    }
+
+    private void refreshUnread() {
+        String token = Session.token();
+        if (token == null) {
+            return;
+        }
+        Async.run(
+                () -> RmiClient.notifications().getUnreadCount(token),
+                this::updateBadge,
+                message -> { /* polling errors are silent: the next tick will retry */ });
+    }
+
+    private void updateBadge(int count) {
+        bellBadge.setText(count > 99 ? "99+" : String.valueOf(count));
+        bellBadge.setVisible(count > 0);
+        if (lastUnread >= 0 && count > lastUnread) {
+            showToast("Nouvelle notification.");
+        }
+        lastUnread = count;
     }
 
     // ---------- navigation ----------
@@ -119,6 +179,19 @@ public final class MainShell {
                 () -> select(existing != null ? "mine" : "dashboard")));
     }
 
+    private void showDetail(ReportDTO report, String backKey) {
+        navItems.get(backKey).setSelected(true); // keep the right sidebar item highlighted
+        showPage("Détail de la déclaration", ReportDetailPage.create(
+                report,
+                () -> select(backKey),
+                () -> openForm(report.type(), report)));
+    }
+
+    private void showMatch(MatchDTO match) {
+        navItems.get("matches").setSelected(true);
+        showPage("Correspondance", MatchDetailPage.create(match, () -> select("matches")));
+    }
+
     private ToggleButton navItem(String label, String key, Supplier<Node> page) {
         ToggleButton button = new ToggleButton(label);
         button.setToggleGroup(navGroup);
@@ -135,7 +208,11 @@ public final class MainShell {
     private Node soon(String title) {
         return PlaceholderPage.create(title, "Cette page arrive dans une prochaine étape.");
     }
+
     private void logout() {
+        if (poller != null) {
+            poller.stop();
+        }
         String token = Session.token();
         Async.run(() -> {
             RmiClient.auth().logout(token);
@@ -144,6 +221,7 @@ public final class MainShell {
         Session.clear();
         SceneManager.showLogin();
     }
+
     // ---------- sidebar ----------
 
     private VBox buildSidebar() {
@@ -163,7 +241,7 @@ public final class MainShell {
                 navItem("Mes déclarations", "mine", () -> MyReportsPage.create(
                         () -> openForm(ReportType.LOST, null),
                         report -> openForm(report.type(), report))),
-                navItem("Correspondances", "matches", () -> soon("Correspondances")),
+                navItem("Correspondances", "matches", MatchesPage::create),
                 navItem("Messages", "messages", () -> soon("Messages")));
 
         Region spacer = new Region();
@@ -190,21 +268,23 @@ public final class MainShell {
         Region spacer = new Region();
         HBox.setHgrow(spacer, Priority.ALWAYS);
 
-        // Notification bell (the counter is wired in step 5)
+        // Notification bell with its unread counter
         SVGPath bellShape = new SVGPath();
         bellShape.setContent("M12 22c1.1 0 2-.9 2-2h-4c0 1.1.89 2 2 2zm6-6v-5c0-3.07-1.64-5.64-4.5-6.32V4"
                 + "c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.63 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z");
         bellShape.getStyleClass().add("bell-icon");
-        Label badge = new Label("0");
-        badge.getStyleClass().add("bell-badge");
-        badge.setVisible(false);
-        badge.setTranslateX(10);
-        badge.setTranslateY(-10);
-        StackPane bell = new StackPane(bellShape, badge);
-        StackPane.setAlignment(badge, Pos.TOP_RIGHT);
+        bellBadge.getStyleClass().add("bell-badge");
+        bellBadge.setVisible(false);
+        bellBadge.setTranslateX(10);
+        bellBadge.setTranslateY(-10);
+        StackPane bell = new StackPane(bellShape, bellBadge);
+        StackPane.setAlignment(bellBadge, Pos.TOP_RIGHT);
         bell.getStyleClass().add("icon-button");
         bell.setMaxSize(Region.USE_PREF_SIZE, Region.USE_PREF_SIZE);
-        bell.setOnMouseClicked(e -> showPage("Notifications", soon("Notifications")));
+        bell.setOnMouseClicked(e -> {
+            navGroup.selectToggle(null); // no sidebar item is highlighted on this page
+            showPage("Notifications", NotificationsPage.create());
+        });
 
         Label avatar = new Label(Labels.initials(Session.user().fullName()));
         avatar.getStyleClass().add("avatar");
