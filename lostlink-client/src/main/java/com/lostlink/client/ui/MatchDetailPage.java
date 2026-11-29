@@ -1,9 +1,13 @@
 package com.lostlink.client.ui;
 
+import com.lostlink.client.service.Async;
+import com.lostlink.client.service.RmiClient;
 import com.lostlink.client.service.Session;
 import com.lostlink.common.dto.MatchDTO;
 import com.lostlink.common.dto.ReportDTO;
 import com.lostlink.common.enums.MatchLevel;
+import com.lostlink.common.enums.ReportStatus;
+import com.lostlink.common.enums.ReportType;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
@@ -49,8 +53,8 @@ public final class MatchDetailPage {
         breakdown.getStyleClass().add("detail-card");
 
         // ----- the two reports side by side -----
-        VBox lostPanel = reportPanel("Objet perdu", m.lostReport(), me);
-        VBox foundPanel = reportPanel("Objet trouvé", m.foundReport(), me);
+        VBox lostPanel = reportPanel("Objet perdu", m.lostReport(), me, m.id());
+        VBox foundPanel = reportPanel("Objet trouvé", m.foundReport(), me, m.id());
         HBox panels = new HBox(18, lostPanel, foundPanel);
         HBox.setHgrow(lostPanel, Priority.ALWAYS);
         HBox.setHgrow(foundPanel, Priority.ALWAYS);
@@ -89,7 +93,7 @@ public final class MatchDetailPage {
         return row;
     }
 
-    private static VBox reportPanel(String heading, ReportDTO r, long me) {
+    private static VBox reportPanel(String heading, ReportDTO r, long me, long matchId) {
         boolean mine = r.ownerId() == me;
 
         Label head = new Label(heading.toUpperCase() + (mine ? "  ·  VOTRE DÉCLARATION" : ""));
@@ -97,8 +101,10 @@ public final class MatchDetailPage {
         Label title = new Label(r.title());
         title.getStyleClass().add("card-title");
         title.setWrapText(true);
+        Label statusChip = new Label(Labels.status(r.status()));
+        statusChip.getStyleClass().addAll("chip", "chip-" + r.status().name().toLowerCase());
 
-        VBox box = new VBox(10, head, title,
+        VBox box = new VBox(10, head, title, statusChip,
                 line("Catégorie", r.categoryName()),
                 line("Lieu", r.locationName()),
                 line("Date", Labels.date(r.eventDate())),
@@ -116,6 +122,35 @@ public final class MatchDetailPage {
             VBox priv = new VBox(6, t, v);
             priv.getStyleClass().add("private-box");
             box.getChildren().add(priv);
+        }
+
+        // Each owner can close their own report once the object has been returned
+        if (mine && r.status() != ReportStatus.RETURNED) {
+            boolean isFound = r.type() == ReportType.FOUND;
+            Button close = new Button(isFound ? "Marquer comme restitué" : "J'ai récupéré mon objet");
+            close.getStyleClass().addAll("btn-secondary", "btn-small");
+            close.setOnAction(e -> {
+                boolean ok = Dialogs.confirm(
+                        isFound ? "Objet restitué ?" : "Objet récupéré ?",
+                        isFound
+                                ? "Confirmez-vous que « " + r.title() + " » a été remis à son propriétaire ?\n"
+                                + "Cette action est définitive."
+                                : "Confirmez-vous avoir récupéré « " + r.title() + " » ?\n"
+                                + "Cette action est définitive.",
+                        "Confirmer");
+                if (!ok) {
+                    return;
+                }
+                String token = Session.token();
+                Async.run(() -> {
+                    RmiClient.reports().markAsReturned(token, r.id());
+                    return null;
+                }, x -> {
+                    MainShell.toast(isFound ? "Objet marqué comme restitué." : "Objet marqué comme récupéré.");
+                    MainShell.openMatch(matchId); // reload the match with the new statuses
+                }, MainShell::toast);
+            });
+            box.getChildren().add(close);
         }
 
         box.getStyleClass().add("detail-card");

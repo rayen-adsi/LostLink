@@ -66,6 +66,9 @@ public class ServerMain {
         QueueConsumer notificationConsumer = new QueueConsumer("NotificationService", JmsDestinations.MATCH_FOUND,
                 message -> notifications.onMatchFound(message.getLong(JmsDestinations.KEY_MATCH_ID)));
         notificationConsumer.start();
+        QueueConsumer returnConsumer = new QueueConsumer("ReturnService", JmsDestinations.ITEM_RETURNED,
+                message -> notifications.onItemReturned(message.getLong(JmsDestinations.KEY_REPORT_ID)));
+        returnConsumer.start();
 
         // 4. RMI
         System.setProperty("java.rmi.server.hostname", AppConfig.get("rmi.host"));
@@ -85,6 +88,7 @@ public class ServerMain {
         Runtime.getRuntime().addShutdownHook(new Thread(() -> {
             matchingConsumer.close();
             notificationConsumer.close();
+            returnConsumer.close();
             publisher.close();
             try {
                 broker.stop();

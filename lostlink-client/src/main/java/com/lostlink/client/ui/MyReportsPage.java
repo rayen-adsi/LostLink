@@ -81,23 +81,27 @@ public final class MyReportsPage {
             edit.setOnAction(e -> onEdit.accept(r));
             box.getChildren().add(edit);
 
-            if (r.type() == ReportType.FOUND) {
-                Button returned = small("Marquer restitué", "btn-secondary");
-                returned.setOnAction(e -> {
-                    boolean ok = Dialogs.confirm("Objet restitué ?",
-                            "Confirmez-vous que « " + r.title() + " » a été remis à son propriétaire ?\n"
-                                    + "Cette action est définitive.", "Confirmer");
-                    if (!ok) return;
-                    Async.run(() -> {
-                        RmiClient.reports().markAsReturned(Session.token(), r.id());
-                        return null;
-                    }, x -> {
-                        MainShell.toast("Objet marqué comme restitué.");
-                        load(list, onEdit);
-                    }, MainShell::toast);
-                });
-                box.getChildren().add(returned);
-            }
+            boolean isFound = r.type() == ReportType.FOUND;
+            Button close = small(isFound ? "Marquer restitué" : "J'ai récupéré mon objet", "btn-secondary");
+            close.setOnAction(e -> {
+                boolean ok = Dialogs.confirm(
+                        isFound ? "Objet restitué ?" : "Objet récupéré ?",
+                        isFound
+                                ? "Confirmez-vous que « " + r.title() + " » a été remis à son propriétaire ?\n"
+                                + "Cette action est définitive."
+                                : "Confirmez-vous avoir récupéré « " + r.title() + " » ?\n"
+                                + "Cette action est définitive.",
+                        "Confirmer");
+                if (!ok) return;
+                Async.run(() -> {
+                    RmiClient.reports().markAsReturned(Session.token(), r.id());
+                    return null;
+                }, x -> {
+                    MainShell.toast(isFound ? "Objet marqué comme restitué." : "Objet marqué comme récupéré.");
+                    load(list, onEdit);
+                }, MainShell::toast);
+            });
+            box.getChildren().add(close);
         }
 
         Button delete = small("Supprimer", "btn-danger");

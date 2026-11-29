@@ -154,15 +154,11 @@ public class ReportServiceImpl extends UnicastRemoteObject implements ReportServ
         long userId = sessions.requireUserId(token);
         try {
             ReportDAO.Meta meta = requireOwned(reportId, userId);
-            if (meta.type() != ReportType.FOUND) {
-                throw new LostLinkException(
-                        "Seule une déclaration d'objet trouvé peut être marquée comme restituée.");
-            }
             if (meta.status() == ReportStatus.RETURNED) {
-                throw new LostLinkException("Cet objet est déjà marqué comme restitué.");
+                throw new LostLinkException("Cette déclaration est déjà clôturée.");
             }
             reportDAO.updateStatus(reportId, ReportStatus.RETURNED);
-            // TODO step 7: publish the ITEM_RETURNED event on JMS here
+            publisher.itemReturned(reportId);
         } catch (SQLException e) {
             throw internal(e);
         }

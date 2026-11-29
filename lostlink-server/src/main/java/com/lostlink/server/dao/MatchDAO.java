@@ -102,4 +102,34 @@ public class MatchDAO {
                 rs.getDouble("score_features"),
                 rs.getTimestamp("created_at").toLocalDateTime());
     }
+    /** All the matches of one LOST report (used when its owner closes it). */
+    public List<Row> findRowsByLostReport(long lostReportId) throws SQLException {
+        String sql = SELECT_ROW + "WHERE m.lost_report_id = ? ORDER BY m.id";
+        List<Row> list = new ArrayList<>();
+        try (Connection c = Database.getConnection();
+             PreparedStatement ps = c.prepareStatement(sql)) {
+            ps.setLong(1, lostReportId);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    list.add(map(rs));
+                }
+            }
+        }
+        return list;
+    }
+    /** All the matches of one FOUND report (used when this item is marked as returned). */
+    public List<Row> findRowsByFoundReport(long foundReportId) throws SQLException {
+        String sql = SELECT_ROW + "WHERE m.found_report_id = ? ORDER BY m.id";
+        List<Row> list = new ArrayList<>();
+        try (Connection c = Database.getConnection();
+             PreparedStatement ps = c.prepareStatement(sql)) {
+            ps.setLong(1, foundReportId);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    list.add(map(rs));
+                }
+            }
+        }
+        return list;
+    }
 }

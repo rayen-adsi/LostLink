@@ -14,6 +14,7 @@ import javafx.scene.control.ScrollPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
+import com.lostlink.common.enums.ReportStatus;
 
 public final class MatchesPage {
 
@@ -77,9 +78,11 @@ public final class MatchesPage {
         VBox text = new VBox(4, yours, match);
         HBox.setHgrow(text, Priority.ALWAYS);
 
-        Label level = new Label(Labels.level(m.level()));
-        level.getStyleClass().addAll("chip", m.level() == MatchLevel.VERY_LIKELY ? "chip-active" : "chip-matched");
-
+        boolean closed = m.lostReport().status() == ReportStatus.RETURNED
+                || m.foundReport().status() == ReportStatus.RETURNED;
+        Label level = new Label(closed ? "Clôturée" : Labels.level(m.level()));
+        level.getStyleClass().addAll("chip", closed ? "chip-returned"
+                : m.level() == MatchLevel.VERY_LIKELY ? "chip-active" : "chip-matched");
         HBox card = new HBox(16, scoreBox, text, level);
         card.setAlignment(Pos.CENTER_LEFT);
         card.getStyleClass().add("report-card");
