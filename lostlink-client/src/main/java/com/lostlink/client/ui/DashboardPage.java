@@ -73,7 +73,8 @@ public final class DashboardPage {
                     if (reports.isEmpty()) {
                         list.getChildren().add(emptyState());
                     } else {
-                        reports.stream().limit(5).forEach(r -> list.getChildren().add(ReportCard.create(r)));
+                        reports.stream().limit(5).forEach(r -> list.getChildren().add(
+                                ReportCard.open(ReportCard.create(r), () -> MainShell.openDetail(r, "dashboard"))));
                     }
                 },
                 message -> {

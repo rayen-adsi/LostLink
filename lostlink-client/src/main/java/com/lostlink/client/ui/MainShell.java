@@ -1,5 +1,5 @@
 package com.lostlink.client.ui;
-
+import com.lostlink.common.dto.ReportDTO;
 import com.lostlink.client.service.Async;
 import com.lostlink.client.service.RmiClient;
 import com.lostlink.client.service.Session;
@@ -69,7 +69,20 @@ public final class MainShell {
             current.showToast(message);
         }
     }
+    /** Opens the detail page of a report; backKey is the sidebar item to return to. */
+    public static void openDetail(ReportDTO report, String backKey) {
+        if (current != null) {
+            current.showDetail(report, backKey);
+        }
+    }
 
+    private void showDetail(ReportDTO report, String backKey) {
+        navItems.get(backKey).setSelected(true); // keep the right sidebar item highlighted
+        showPage("Détail de la déclaration", ReportDetailPage.create(
+                report,
+                () -> select(backKey),
+                () -> openForm(report.type(), report)));
+    }
     private void showToast(String message) {
         if (toastAnimation != null) {
             toastAnimation.stop();
@@ -138,7 +151,7 @@ public final class MainShell {
                         () -> openForm(ReportType.LOST, null),
                         () -> openForm(ReportType.FOUND, null),
                         () -> select("mine"))),
-                navItem("Explorer", "explore", () -> soon("Explorer")),
+                navItem("Explorer", "explore", ExplorerPage::create),
                 navItem("Mes déclarations", "mine", () -> MyReportsPage.create(
                         () -> openForm(ReportType.LOST, null),
                         report -> openForm(report.type(), report))),

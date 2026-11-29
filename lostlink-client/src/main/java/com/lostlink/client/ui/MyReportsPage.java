@@ -61,7 +61,8 @@ public final class MyReportsPage {
                         return;
                     }
                     for (ReportDTO r : reports) {
-                        list.getChildren().add(ReportCard.createWithActions(r, actions(r, list, onEdit)));
+                        Node card = ReportCard.createWithActions(r, actions(r, list, onEdit));
+                        list.getChildren().add(ReportCard.open(card, () -> MainShell.openDetail(r, "mine")));
                     }
                 },
                 message -> {

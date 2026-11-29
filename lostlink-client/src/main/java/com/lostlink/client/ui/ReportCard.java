@@ -8,6 +8,7 @@ import javafx.scene.control.Label;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
+import javafx.scene.control.Button;
 
 public final class ReportCard {
 
@@ -39,6 +40,20 @@ public final class ReportCard {
         }
         card.setAlignment(Pos.CENTER_LEFT);
         card.getStyleClass().add("report-card");
+        return card;
+    }
+    /** Makes the card open something on click, except when the click is on one of its buttons. */
+    public static Node open(Node card, Runnable onOpen) {
+        card.setOnMouseClicked(e -> {
+            Node n = e.getTarget() instanceof Node target ? target : null;
+            while (n != null && n != card) {
+                if (n instanceof Button) {
+                    return;
+                }
+                n = n.getParent();
+            }
+            onOpen.run();
+        });
         return card;
     }
 }

@@ -350,3 +350,34 @@
     -fx-background-color: transparent;
     -fx-text-fill: -muted;
 }
+/* ---------- Explorer and detail (step 3D) ---------- */
+.seg-mid {
+    -fx-background-radius: 0;
+    -fx-border-radius: 0;
+    -fx-border-width: 1 0 1 0;
+}
+.seg-mid:selected { -fx-border-width: 1; }
+
+.result-count { -fx-text-fill: -muted; -fx-font-size: 13px; }
+
+.detail-card {
+    -fx-background-color: -surface;
+    -fx-background-radius: 18;
+    -fx-border-color: -border;
+    -fx-border-radius: 18;
+    -fx-padding: 26;
+}
+.image-box {
+    -fx-background-color: -surface-2;
+    -fx-background-radius: 16;
+}
+.info-value { -fx-text-fill: -text; -fx-font-size: 14px; }
+.private-box {
+    -fx-background-color: rgba(201,169,97,0.07);
+    -fx-background-radius: 12;
+    -fx-border-color: rgba(201,169,97,0.5);
+    -fx-border-radius: 12;
+    -fx-padding: 14 16 14 16;
+}
+.private-title { -fx-text-fill: -gold; -fx-font-size: 11px; -fx-font-weight: bold; }
+.notice { -fx-text-fill: #6B7590; -fx-font-size: 12px; }
