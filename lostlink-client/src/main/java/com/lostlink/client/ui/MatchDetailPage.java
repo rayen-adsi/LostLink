@@ -55,10 +55,12 @@ public final class MatchDetailPage {
         HBox.setHgrow(lostPanel, Priority.ALWAYS);
         HBox.setHgrow(foundPanel, Priority.ALWAYS);
 
-        Label chatHint = new Label("La messagerie privée pour contacter l'autre personne arrive à l'étape suivante.");
-        chatHint.getStyleClass().add("hint");
+        Button contact = new Button("Contacter l'autre personne");
+        contact.getStyleClass().add("btn-primary");
+        contact.setOnAction(e -> MainShell.openChat(m.id()));
+        HBox contactRow = new HBox(contact);
 
-        VBox page = new VBox(18, back, titleRow, notice, breakdown, panels, chatHint);
+        VBox page = new VBox(18, back, titleRow, notice, breakdown, panels, contactRow);
         page.setPadding(new Insets(32));
         page.setMaxWidth(1000);
 

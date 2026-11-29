@@ -409,3 +409,40 @@
     -fx-background-insets: 0;
     -fx-padding: 4;
 }
+/* ---------- Chat (step 6B) ---------- */
+.conv-item {
+    -fx-background-color: -surface;
+    -fx-background-radius: 12;
+    -fx-border-color: -border;
+    -fx-border-radius: 12;
+    -fx-padding: 12 14 12 14;
+    -fx-cursor: hand;
+}
+.conv-item:hover { -fx-border-color: -gold; }
+.conv-selected {
+    -fx-border-color: -gold;
+    -fx-background-color: rgba(201,169,97,0.08);
+}
+
+.chat-panel {
+    -fx-background-color: -surface;
+    -fx-background-radius: 16;
+    -fx-border-color: -border;
+    -fx-border-radius: 16;
+}
+.chat-header {
+    -fx-padding: 16 20 16 20;
+    -fx-border-color: -border;
+    -fx-border-width: 0 0 1 0;
+}
+.chat-input-bar {
+    -fx-padding: 14 16 14 16;
+    -fx-border-color: -border;
+    -fx-border-width: 1 0 0 0;
+}
+
+.bubble { -fx-background-radius: 14; -fx-padding: 10 14 8 14; }
+.bubble-mine { -fx-background-color: rgba(201,169,97,0.22); }
+.bubble-other { -fx-background-color: -surface-2; }
+.bubble-text { -fx-text-fill: -text; }
+.bubble-time { -fx-text-fill: #6B7590; -fx-font-size: 10px; }

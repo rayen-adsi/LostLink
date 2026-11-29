@@ -27,4 +27,13 @@ public final class ClientConfig {
     public static int rmiPort() {
         return Integer.parseInt(PROPS.getProperty("rmi.port", "1099").trim());
     }
+
+    /** By default the chat server runs on the same machine as the main server. */
+    public static String chatHost() {
+        return PROPS.getProperty("chat.host", rmiHost()).trim();
+    }
+
+    public static int chatPort() {
+        return Integer.parseInt(PROPS.getProperty("chat.port", "5555").trim());
+    }
 }

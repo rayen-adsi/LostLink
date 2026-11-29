@@ -1,6 +1,7 @@
 package com.lostlink.client.ui;
 
 import com.lostlink.client.service.Async;
+import com.lostlink.client.service.ChatClient;
 import com.lostlink.client.service.RmiClient;
 import com.lostlink.client.service.Session;
 import com.lostlink.common.dto.MatchDTO;
@@ -65,6 +66,7 @@ public final class MainShell {
         root.setCenter(right);
 
         select("dashboard");
+        setupChat();
         startPolling();
     }
 
@@ -112,6 +114,13 @@ public final class MainShell {
                 MainShell::toast);
     }
 
+    /** Opens the Messages page directly on the conversation of this match. */
+    public static void openChat(long matchId) {
+        if (current != null) {
+            current.showChat(matchId);
+        }
+    }
+
     // ---------- toast ----------
 
     private void showToast(String message) {
@@ -131,11 +140,40 @@ public final class MainShell {
         toastAnimation.play();
     }
 
+    // ---------- chat connection ----------
+
+    private void setupChat() {
+        ChatClient.addListener(new ChatClient.Listener() {
+            @Override
+            public void onMessage(ChatClient.ChatMessage message) {
+                boolean fromSomeoneElse = message.senderId() != Session.user().id();
+                if (fromSomeoneElse && !MessagesPage.isOpen(message.matchId())) {
+                    showToast("Nouveau message reçu.");
+                }
+            }
+        });
+        ensureChatConnection();
+    }
+
+    /** Silent: if the chat server is down, the next tick (5 seconds later) tries again. */
+    private void ensureChatConnection() {
+        if (ChatClient.isConnected() || Session.token() == null) {
+            return;
+        }
+        Async.run(() -> {
+            ChatClient.connect();
+            return null;
+        }, r -> { }, m -> { });
+    }
+
     // ---------- notification polling ----------
 
     private void startPolling() {
         refreshUnread();
-        poller = new Timeline(new KeyFrame(Duration.seconds(POLL_SECONDS), e -> refreshUnread()));
+        poller = new Timeline(new KeyFrame(Duration.seconds(POLL_SECONDS), e -> {
+            refreshUnread();
+            ensureChatConnection();
+        }));
         poller.setCycleCount(Animation.INDEFINITE);
         poller.play();
     }
@@ -192,6 +230,11 @@ public final class MainShell {
         showPage("Correspondance", MatchDetailPage.create(match, () -> select("matches")));
     }
 
+    private void showChat(Long matchId) {
+        navItems.get("messages").setSelected(true);
+        showPage("Messages", MessagesPage.create(matchId));
+    }
+
     private ToggleButton navItem(String label, String key, Supplier<Node> page) {
         ToggleButton button = new ToggleButton(label);
         button.setToggleGroup(navGroup);
@@ -205,14 +248,11 @@ public final class MainShell {
         return button;
     }
 
-    private Node soon(String title) {
-        return PlaceholderPage.create(title, "Cette page arrive dans une prochaine étape.");
-    }
-
     private void logout() {
         if (poller != null) {
             poller.stop();
         }
+        ChatClient.disconnect();
         String token = Session.token();
         Async.run(() -> {
             RmiClient.auth().logout(token);
@@ -242,7 +282,7 @@ public final class MainShell {
                         () -> openForm(ReportType.LOST, null),
                         report -> openForm(report.type(), report))),
                 navItem("Correspondances", "matches", MatchesPage::create),
-                navItem("Messages", "messages", () -> soon("Messages")));
+                navItem("Messages", "messages", () -> MessagesPage.create(null)));
 
         Region spacer = new Region();
         VBox.setVgrow(spacer, Priority.ALWAYS);

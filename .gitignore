@@ -38,3 +38,4 @@ build/
 ### Mac OS ###
 .DS_Store
 lostlink-server/src/main/resources/config.properties
+lostlink-chat/src/main/resources/config.properties

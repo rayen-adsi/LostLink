@@ -1,0 +1,4 @@
+db.url=jdbc:mysql://localhost:3306/lostlink?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+db.user=root
+db.password=CHANGE_ME
+chat.port=5555
